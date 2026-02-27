@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Tracking App</title>
+    <style>
+        :root { --p: #007bff; --d: #ff4d4d; --bg: #f4f7f6; }
+        body { font-family: sans-serif; background: var(--bg); margin: 0; padding: 15px; display: flex; justify-content: center; }
+        .card { background: white; width: 100%; max-width: 450px; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; font-size: 22px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button.add-btn { width: 100%; padding: 12px; background: var(--p); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .table-container { margin-top: 25px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 300px; }
+        th { text-align: left; background: #f8f9fa; padding: 10px; font-size: 14px; color: #666; border-bottom: 2px solid #eee; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eee; font-size: 15px; }
+        .del-btn { background: var(--d); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .total-box { margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 8px; display: flex; justify-content: space-between; font-weight: bold; color: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>📦 နေ့စဉ်ကုန်ပို့စာရင်း</h2>
+    
+    <input type="text" id="name" placeholder="ဝယ်သူအမည်">
+    <input type="text" id="item" placeholder="ပစ္စည်းအမည်">
+    <input type="number" id="price" placeholder="ဈေးနှုန်း (ကျပ်)">
+    
+    <button class="add-btn" onclick="saveData()">စာရင်းသွင်းမည်</button>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>အမည်</th>
+                    <th>ပစ္စည်း</th>
+                    <th>ဈေးနှုန်း</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <div class="total-box">
+        <span>စုစုပေါင်းတန်ဖိုး:</span>
+        <span id="totalDisplay">0</span>
+    </div>
+</div>
+
+<script>
+    function loadData() {
+        let data = JSON.parse(localStorage.getItem('my_orders')) || [];
+        let rows = '';
+        let total = 0;
+
+        data.forEach((order, index) => {
+            total += Number(order.price);
+            rows += `<tr>
+                <td>${order.name}</td>
+                <td>${order.item}</td>
+                <td>${Number(order.price).toLocaleString()}</td>
+                <td><button class="del-btn" onclick="deleteData(${index})">ဖျက်</button></td>
+            </tr>`;
+        });
+
+        document.getElementById('tbody').innerHTML = rows;
+        document.getElementById('totalDisplay').innerText = total.toLocaleString() + " ကျပ်";
+    }
+
+    function saveData() {
+        const name = document.getElementById('name').value;
+        const item = document.getElementById('item').value;
+        const price = document.getElementById('price').value;
+
+        if(!name || !item || !price) {
+            alert("အချက်အလက်အားလုံး ဖြည့်စွက်ပါ");
+            return;
+        }
+
+        let data = JSON.parse(localStorage.getItem('my_orders')) || [];
+        data.push({ name, item, price });
+        localStorage.setItem('my_orders', JSON.stringify(data));
+
+        // Clear inputs
+        document.getElementById('name').value = '';
+        document.getElementById('item').value = '';
+        document.getElementById('price').value = '';
+
+        loadData();
+    }
+
+    function deleteData(index) {
+        if(confirm("ဤစာရင်းကို ဖျက်ရန် သေချာပါသလား?")) {
+            let data = JSON.parse(localStorage.getItem('my_orders'));
+            data.splice(index, 1);
+            localStorage.setItem('my_orders', JSON.stringify(data));
+            loadData();
+        }
+    }
+
+    // Initial Load
+    loadData();
+</script>
+
+</body>
+</html>
